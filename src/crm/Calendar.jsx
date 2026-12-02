@@ -6,7 +6,7 @@ import { Avatar, Badge, btn, btnGhost, card, Empty, Field, nameOf, PageTitle, TO
 
 const PRE_MEETING = ['', 'To Contact', 'Message Sent', 'Follow-Up 1', 'Replied'];
 const MONTHS = new Intl.DateTimeFormat('en-ZA', { month: 'long', year: 'numeric' });
-const CHIP = { Scheduled: 'bg-lavender/20 text-white', Done: 'bg-mint/15 text-mint line-through', Cancelled: 'text-steel line-through' };
+const CHIP = { Scheduled: 'bg-lavender/20 text-white', Done: 'bg-mint/15 text-mint line-through', Cancelled: 'bg-steel/20 text-steel line-through' };
 
 function gcalLink(m, c) {
   const start = new Date(`${m.date}T${m.time || '09:00'}`);
@@ -121,9 +121,9 @@ export function Calendar({ data, upsert, remove, me }) {
               )}
               {d && byDate(d).map((m) => (
                 <button key={m.id} onClick={(e) => { e.stopPropagation(); setForm(m); }}
-                  className={`mb-0.5 block w-full truncate rounded px-1 text-left ${CHIP[m.status]}`}
+                  className={`mb-0.5 block h-1.5 w-full truncate rounded px-1 text-left sm:h-auto ${CHIP[m.status]}`}
                   title={`${m.time} ${m.title} — ${client(m.clientId).company || ''}`}>
-                  {m.time} {client(m.clientId).company || m.title}
+                  <span className="hidden sm:inline">{m.time} {client(m.clientId).company || m.title}</span>
                 </button>
               ))}
             </div>

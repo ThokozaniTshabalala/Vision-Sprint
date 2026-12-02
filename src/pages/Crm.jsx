@@ -53,13 +53,13 @@ function Workspace({ session }) {
   return (
     <div className="crm">
       <header className="border-b border-graphite">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-6 px-4 py-3 sm:px-6">
-          <div className="flex shrink-0 items-center gap-2.5">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+          <div className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0">
             <img src="/vision_sprint_logo123.png" alt="" className="h-6 w-6" />
             <span className="font-medium">Vision Sprint</span>
             <span className="hidden text-sm text-steel sm:inline">CRM</span>
           </div>
-          <nav className="-mx-1 flex flex-1 gap-1 overflow-x-auto" aria-label="CRM sections">
+          <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto lg:flex-1" aria-label="CRM sections">
             {TABS.filter(([, finance]) => isExec || !finance).map(([t]) => (
               <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined}
                 className={`relative whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors ${tab === t ? 'text-white' : 'text-ash hover:text-white'}`}>
