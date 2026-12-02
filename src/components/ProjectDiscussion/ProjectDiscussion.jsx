@@ -406,11 +406,6 @@ const ProjectDiscussion = () => {
                 )}
               </button>
             </div>
-            
-            <p className="text-center text-xs text-gray-500 mt-3">
-              Your message will be sent automatically to:<br/>
-              <span className="font-semibold">lalelaninene@gmail.com</span> & <span className="font-semibold">thokozanierick02@gmail.com</span>
-            </p>
 
             {/* Success/Error Message */}
             {submitMessage && (
@@ -438,8 +433,7 @@ const ProjectDiscussion = () => {
               </svg>
             </div>
             <h3 className="font-bold text-gray-800 mb-2 text-lg">Email Us</h3>
-            <p className="text-gray-600 text-sm mb-1">lalelaninene@gmail.com</p>
-            <p className="text-gray-600 text-sm">thokozanierick02@gmail.com</p>
+            <a href="mailto:visionsprintt@gmail.com" className="text-gray-600 text-sm hover:text-orange-500">visionsprintt@gmail.com</a>
           </div>
 
           <div className="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 text-center border border-gray-100">
