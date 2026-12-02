@@ -14,20 +14,20 @@ The CRM lives at `/crm`. Data, logins, invoice PDFs and website enquiries are st
 - **Allow new users to sign up: OFF.** (Even if this is ever switched on by mistake, new accounts get no role and see nothing.)
 
 **Authentication → URL Configuration**
-- Site URL: `https://<your-site>/crm` (e.g. `https://vision-sprint.netlify.app/crm`)
-- Redirect URLs: add `https://<your-site>/crm` and `http://localhost:5173/crm`
+- Site URL: `https://visionsprint.co.za/crm`
+- Redirect URLs: add `https://visionsprint.co.za/crm`, `https://www.visionsprint.co.za/crm` and `http://localhost:5173/crm`
 
 ## 3. Connect the website
 
 Supabase → **Project Settings → API**: copy the Project URL and the `anon` public key into
-`.env.local` (local) and Netlify → **Site configuration → Environment variables** (live):
+`.env.local` (local) and Cloudflare → **Workers & Pages → (the site) → Settings → Variables and Secrets** (live, for Production and Preview):
 
 ```
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 ```
 
-Redeploy on Netlify after adding them. Never use the `service_role` key in the website.
+Then redeploy (Deployments → Retry deployment, or push a commit): Vite bakes these in at build time, so a rebuild is required. Never use the `service_role` key in the website.
 
 ## 4. Make yourself CEO
 
