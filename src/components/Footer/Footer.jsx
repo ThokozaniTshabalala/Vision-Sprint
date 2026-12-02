@@ -62,7 +62,7 @@ function Footer() {
       <h2 className="text-lg font-semibold mb-4">Follow Us</h2>
       <ul className="space-y-4">
         <li>
-          <a href="#" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
+          <a href="https://www.linkedin.com/company/vision-sprint/" target="_blank" rel="noopener noreferrer" aria-label="Vision Sprint on LinkedIn" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
             <svg aria-hidden="true" focusable="false" className="w-4 h-4" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
               <path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm285.8 243H352.1v-101c0-24.4-8.6-41.1-30.1-41.1c-16.4 0-26.1 11.2-30.4 22.1c-1.6 4-2 9.6-2 15.2V416H220.2c.4-163.8-.2-199.2-.2-213.8h62.6v30.3l.4 .5c8.3-12.8 23.2-31.1 56.5-31.1c41.3 0 72.3 27.1 72.3 85.3V416z" />
             </svg>
@@ -78,7 +78,7 @@ function Footer() {
           </a>
         </li>
         <li>
-          <a href="#" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
+          <a href="https://www.instagram.com/vision_sprint/" target="_blank" rel="noopener noreferrer" aria-label="Vision Sprint on Instagram" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
             <svg aria-hidden="true" focusable="false" className="w-4 h-4" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
               <path fillRule="evenodd" clipRule="evenodd" d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" fill="currentColor" />
               <path d="M18 5C17.4477 5 17 5.44772 17 6C17 6.55228 17.4477 7 18 7C18.5523 7 19 6.55228 19 6C19 5.44772 18.5523 5 18 5Z" fill="currentColor" />
