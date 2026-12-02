@@ -1,0 +1,63 @@
+# CRM setup (Supabase)
+
+The CRM lives at `/crm`. Data, logins, invoice PDFs and website enquiries are stored in Supabase.
+
+## 1. Create the project
+
+1. Create a free project at https://supabase.com (pick the closest region, e.g. Frankfurt or London).
+2. **SQL Editor → New query** → paste all of `supabase/schema.sql` → **Run**.
+
+## 2. Lock down sign-in (invite only)
+
+**Authentication → Sign In / Providers**
+- Email provider: enabled.
+- **Allow new users to sign up: OFF.** (Even if this is ever switched on by mistake, new accounts get no role and see nothing.)
+
+**Authentication → URL Configuration**
+- Site URL: `https://<your-site>/crm` (e.g. `https://vision-sprint.netlify.app/crm`)
+- Redirect URLs: add `https://<your-site>/crm` and `http://localhost:5173/crm`
+
+## 3. Connect the website
+
+Supabase → **Project Settings → API**: copy the Project URL and the `anon` public key into
+`.env.local` (local) and Netlify → **Site configuration → Environment variables** (live):
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+Redeploy on Netlify after adding them. Never use the `service_role` key in the website.
+
+## 4. Make yourself CEO
+
+1. **Authentication → Users → Invite user** → your email. Open the email, set your password.
+2. SQL Editor (only needed once, for the first CEO):
+   ```sql
+   update public.profiles set role = 'CEO', full_name = 'Your Name' where email = 'you@example.com';
+   ```
+3. Sign in at `/crm`.
+
+## 5. Invite the team
+
+Dashboard → **Authentication → Users → Invite user**. When they've set a password they appear on the
+CRM **Team** page under "Waiting for a role"; the CEO picks their role there.
+
+| Role | Sees |
+|------|------|
+| CEO | Everything + assigns roles |
+| COO, CTO | Everything incl. invoices, expenses, tax, settings |
+| CMO, Software Engineer | Leads, outreach, enquiries, calendar, team (no finance) |
+
+## 6. Bring existing data in
+
+CRM → **Settings → Import file**: your backup or `vision-sprint-leads-import.json`.
+If you used the CRM before it went online, the same page shows **Import data saved in this browser**.
+
+## How invoices stay immutable
+
+- Drafts are editable. **Issue** freezes the client and business details, saves a print-only PDF
+  to storage, and locks the invoice.
+- The database rejects any change to an issued invoice except marking it paid/unpaid, and rejects deleting it.
+- Storage has no update/delete permission on invoice PDFs, so the archived file can't be replaced.
+- To correct an issued invoice, issue a new one (a credit-note feature can be added later).

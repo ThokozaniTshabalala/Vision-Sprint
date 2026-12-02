@@ -1,15 +1,14 @@
 [build]
   command = "npm run build"
   publish = "dist"
-  functions = "netlify/functions"
 
-# API redirects to serverless functions (MUST come before SPA redirect)
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
+# The CRM is private; keep it out of search engines
+[[headers]]
+  for = "/crm*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
-# Redirect all other routes to index.html for SPA routing
+# Redirect all routes to index.html for SPA routing
 [[redirects]]
   from = "/*"
   to = "/index.html"
