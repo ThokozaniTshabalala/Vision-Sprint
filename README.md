@@ -1,6 +1,6 @@
 <div align="center">
   <br />
-    <a href="https://vision-sprint.netlify.app/" target="_blank">
+    <a href="https://visionsprint.co.za/" target="_blank">
       <img src="public/VISION_SPRINT_MARKETING_MATERIAL01.png" alt="Vision Sprint Banner" style="border-radius: 20px;">
     </a>
   <br />
@@ -52,7 +52,7 @@ The website's UI elements and visual design were crafted by Thokozani Tshabalala
 
 ## <a name="live-demo">🔗 Live Demo</a>
 
-Experience Vision Sprint live at [https://vision-sprint.netlify.app/](https://vision-sprint.netlify.app/)
+Experience Vision Sprint live at [https://visionsprint.co.za/](https://visionsprint.co.za/)
 
 ---
 

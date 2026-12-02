@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { sendEmail } from '../../utils/emailService';
+// Website enquiries go straight into the CRM "Enquiries" inbox (insert-only for the public).
+// Supabase loads on submit so the public pages stay light.
+const submitEnquiry = async ({ name, email, phone, company, projectType, budget, timeline, message }) => {
+  const { supabase } = await import('../../crm/supabase');
+  if (!supabase) return { success: false, error: 'The enquiry form isn’t connected yet. Please contact us directly.' };
+  const { error } = await supabase.from('enquiries').insert({
+    name: name.trim(), email: email.trim(), phone: phone || null, company: company || null,
+    project_type: projectType, budget: budget || null, timeline: timeline || null, message: message.trim(),
+  });
+  return error ? { success: false, error: 'Something went wrong sending your request. Please try again.' } : { success: true };
+};
 import './ProjectDiscussion.css';
 
 const ProjectDiscussion = () => {
@@ -113,12 +123,12 @@ const ProjectDiscussion = () => {
     setIsSubmitting(true);
 
     try {
-      // Send email automatically using EmailJS
-      const result = await sendEmail(formData);
-      
+      // Honeypot: real people never fill the hidden "website" field; bots do. Pretend success.
+      const result = e.target.elements.website?.value ? { success: true } : await submitEnquiry(formData);
+
       if (result.success) {
         setMessageType('success');
-        setSubmitMessage(result.message || '✅ Email sent successfully! We\'ll get back to you within 24 hours.');
+        setSubmitMessage('✅ Thanks! Your request has been received. We\'ll get back to you within 24 hours.');
         
         // Clear form after successful submission
         setFormData({
@@ -134,7 +144,7 @@ const ProjectDiscussion = () => {
         setErrors({});
       } else {
         setMessageType('error');
-        setSubmitMessage(result.error || '❌ Failed to send message. Please check your EmailJS configuration or try again.');
+        setSubmitMessage('❌ ' + result.error);
       }
     } catch {
       setMessageType('error');
@@ -199,6 +209,7 @@ const ProjectDiscussion = () => {
         {/* Form Section */}
         <div className="bg-white rounded-xl shadow-xl p-6 sm:p-8 md:p-10 lg:p-12 border border-gray-100">
           <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             {/* Name and Email Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
