@@ -198,9 +198,9 @@ const ProjectDiscussion = () => {
           <p className="text-orange-500 uppercase font-semibold text-sm mb-2 tracking-wider">
             Get Started
           </p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-800 mb-4">
             Discuss Your <span className="text-orange-500">Project</span>
-          </h2>
+          </h1>
           <p className="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
             Let&apos;s transform your vision into reality. Fill out the form below and we&apos;ll get back to you as soon as possible.
           </p>
