@@ -41,9 +41,9 @@ const Hero = () => {
     <section className="hero-wrapper flex flex-col items-center justify-start text-center p-4 sm:p-6 mt-6 sm:mt-9">
       <div className="text-section flex flex-col items-center px-4 sm:px-6 md:px-8">
         {/* Subtitle */}
-        <h1 className="text-base sm:text-lg text-gray-600 font-semibold">
+        <p className="text-base sm:text-lg text-gray-600 font-semibold">
           Transform your business
-        </h1>
+        </p>
 
         {/* Main heading */}
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 sm:mt-4">
@@ -52,9 +52,8 @@ const Hero = () => {
         </h1>
 
         {/* Description */}
-        <p className="mt-6 sm:mt-9 text-base sm:text-lg text-gray-600 max-w-xs sm:max-w-lg md:max-w-xl">
-          We design and build powerful native, cross-platform mobile and web applications 
-          that drive business growth and transformation. We help you achieve your goals.
+        <p className="mt-6 sm:mt-9 text-base sm:text-lg text-gray-600 max-w-xs sm:max-w-lg md:max-w-2xl [text-wrap:balance] cursor-text">
+          We solve business problems with technology—building the digital infrastructure, websites, and systems that propel you forward.
         </p>
       </div>
 
@@ -71,14 +70,10 @@ const Hero = () => {
       {/* Typing animation container */}
       <div className="mt-4 sm:mt-5 h-6 sm:h-8 font-medium text-gray-700 min-h-[2rem] relative px-4 sm:px-0">
         <div className="flex items-center justify-center">
-          <span className="text-sm sm:text-base md:text-lg whitespace-normal sm:whitespace-nowrap">
+          <span className="text-sm sm:text-base md:text-lg whitespace-normal sm:whitespace-nowrap cursor-text">
             {displayedText}
           </span>
-          <img 
-            src="/stars.png"
-            alt="sparkle cursor"
-            className="absolute h-6 w-6 sm:h-8 sm:w-8 md:h-10 md:w-10 -right-8 sm:-right-10 top-1/2 transform -translate-y-1/2"
-          />
+          <span className="inline-block ml-1 w-px h-[1.1em] bg-orange-500 cursor-text animate-pulse" aria-hidden="true" />
         </div>
       </div>
     </section>
