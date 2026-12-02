@@ -88,6 +88,14 @@ function Footer() {
           </a>
         </li>
         <li>
+          <a href="https://www.tiktok.com/@vision_sprint" target="_blank" rel="noopener noreferrer" aria-label="Vision Sprint on TikTok" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
+            <svg aria-hidden="true" focusable="false" className="w-4 h-4" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+              <path fill="currentColor" d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25V349.38A162.55 162.55 0 1 1 185 188.31V278.2a74.62 74.62 0 1 0 52.23 71.18V0l88 0a121.18 121.18 0 0 0 1.86 22.17h0A122.18 122.18 0 0 0 381 102.39a121.43 121.43 0 0 0 67 20.14Z" />
+            </svg>
+            <span>TikTok</span>
+          </a>
+        </li>
+        <li>
           <a href="#" className="flex items-center justify-center space-x-2 text-white hover:text-gray-400 md:justify-start">
             <svg aria-hidden="true" focusable="false" className="w-4 h-4" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
               <path fill="currentColor" d="M448 80v352c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h352c26.5 0 48 21.5 48 48zm-124.5 43h-42.3c-35.8 0-59.1 24.4-59.1 62.8v24.4h-35.7c-5.3 0-9.6 4.3-9.6 9.6v39.4c0 5.3 4.3 9.6 9.6 9.6h35.7v129.8c0 5.3 4.3 9.6 9.6 9.6h48.4c5.3 0 9.6-4.3 9.6-9.6V269.8h41.2c5.3 0 9.6-4.3 9.6-9.6v-39.4c0-5.3-4.3-9.6-9.6-9.6h-41.2v-18.6c0-14.6 3.5-20.6 20.6-20.6h20.7c5.3 0 9.6-4.3 9.6-9.6V132c0-5.3-4.3-9.6-9.6-9.6z" />
