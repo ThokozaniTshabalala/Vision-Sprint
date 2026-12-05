@@ -5,7 +5,8 @@ export const btn = 'inline-flex items-center justify-center rounded-md bg-white 
 export const btnGhost = 'inline-flex items-center justify-center rounded-md border border-steel px-3 py-1.5 text-sm font-medium text-white transition-colors hover:border-white disabled:opacity-50';
 export const btnText = 'text-sm font-medium text-white hover:underline';
 export const card = 'rounded-2xl border border-graphite bg-carbon p-4 sm:p-5';
-export const inputCls = 'w-full rounded-md border border-graphite bg-void px-3 py-2 text-base text-white placeholder:text-steel sm:text-sm focus:border-lavender focus:outline-none';
+// Fixed min height so text, date and select boxes line up (Safari renders empty date inputs shorter)
+export const inputCls = 'w-full max-w-full min-h-[42px] rounded-md border border-graphite bg-void px-3 py-2 text-base sm:min-h-[38px] text-white placeholder:text-steel sm:text-sm focus:border-lavender focus:outline-none';
 export const table = 'w-full text-sm text-ash';
 export const thead = 'border-b border-graphite text-left text-steel [&_th]:py-2 [&_th]:pr-3 [&_th]:font-medium';
 export const tbody = 'divide-y divide-graphite [&_td]:py-2.5 [&_td]:pr-3 [&_td]:align-top';
@@ -53,7 +54,8 @@ export function Badge({ tone = 'plain', dot, children }) {
 export function Field({ label, options, suggest, className = '', ...props }) {
   const listId = suggest && 'dl-' + props.name;
   return (
-    <label className={`block text-sm text-ash ${className}`}>
+    // Boxes sit at the bottom of each field, so a label that wraps to two lines doesn't push its box out of line
+    <label className={`flex flex-col justify-end text-sm text-ash ${className}`}>
       <span className="mb-1 block">{label}</span>
       {options ? (
         <select className={inputCls} {...props}>
