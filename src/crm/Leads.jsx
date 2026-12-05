@@ -2,13 +2,16 @@
 import { useState } from 'react';
 import { newId } from './store';
 import { CLOSED, invoiceTotals, money, today, waLink, ymd } from './calc';
+import { gmailReady, sendEmail } from './gmail';
+import { replyTemplate } from './replyTemplate';
 import {
   Avatar, Badge, btn, btnGhost, card, Empty, Field, inputCls, nameOf, OPT, PageTitle,
   table, tbody, teamOptions, thead, TONE_OF,
 } from './ui';
 
+// Three tabs, like the "Lead Research & Entry" dialog from the old Google Sheet
 const leadFields = (profiles) => [
-  ['Business', [
+  ['1. Lead', [
     ['leadId', 'Lead ID'],
     ['company', 'Business name *', { required: true }],
     ['industry', 'Industry'],
@@ -16,15 +19,13 @@ const leadFields = (profiles) => [
     ['dateSourced', 'Date sourced', { type: 'date' }],
     ['vatNo', 'VAT number (for invoices)'],
     ['address', 'Location / address', { type: 'textarea' }],
-  ]],
-  ['Contact', [
     ['contact', 'Contact name'],
     ['role', 'Role'],
     ['hasWhatsapp', 'Has WhatsApp?', { options: OPT.yesNo }],
     ['phone', 'WhatsApp / phone', { type: 'tel' }],
     ['email', 'Email', { type: 'email' }],
   ]],
-  ['Online presence', [
+  ['2. Digital', [
     ['website', 'Has website?', { options: OPT.website }],
     ['websiteUrl', 'Website URL'],
     ['googleRank', 'Google search rank', { options: OPT.googleRank }],
@@ -34,7 +35,7 @@ const leadFields = (profiles) => [
     ['linkedin', 'LinkedIn URL'],
     ['tiktok', 'TikTok / YouTube URL'],
   ]],
-  ['Outreach', [
+  ['3. Outreach', [
     ['ownerId', 'Owner', { options: teamOptions(profiles) }],
     ['priority', 'Priority', { options: OPT.priority }],
     ['outreachChannel', 'Outreach channel', { options: OPT.channel }],
@@ -70,6 +71,8 @@ function WhatsApp({ phone, label = 'WhatsApp' }) {
 
 export function Clients({ data, upsert, remove, me, isExec }) {
   const [form, setForm] = useState(null);
+  const [tab, setTab] = useState(0);
+  const [logFor, setLogFor] = useState(null); // client id whose outreach is being logged
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
@@ -92,7 +95,15 @@ export function Clients({ data, upsert, remove, me, isExec }) {
 
   const save = async (e) => {
     e.preventDefault();
-    if (await upsert('clients', { ...form, dealValue: form.dealValue === '' ? '' : Number(form.dealValue) })) setForm(null);
+    // As the sheet did: a lead saved as already contacted gets today as last contacted
+    const lastContacted = form.lastContacted || (form.outreachStatus && form.outreachStatus !== 'To Contact' ? today() : '');
+    if (await upsert('clients', { ...form, lastContacted, dealValue: form.dealValue === '' ? '' : Number(form.dealValue) })) setForm(null);
+  };
+
+  const open = (f) => {
+    setForm(f);
+    setTab(0);
+    setLogFor(null);
   };
 
   const del = (c) => {
@@ -102,7 +113,7 @@ export function Clients({ data, upsert, remove, me, isExec }) {
 
   return (
     <>
-      <PageTitle sub={`${data.clients.length} leads and clients`} actions={<button className={btn} onClick={() => setForm(blankClient(data.clients, me.id))}>New lead</button>}>
+      <PageTitle sub={`${data.clients.length} leads and clients`} actions={<button className={btn} onClick={() => open(blankClient(data.clients, me.id))}>New lead</button>}>
         Leads
       </PageTitle>
 
@@ -122,10 +133,20 @@ export function Clients({ data, upsert, remove, me, isExec }) {
       </div>
 
       {form && (
-        <form onSubmit={save} className={card + ' space-y-8'}>
-          {fields.map(([title, list]) => (
-            <fieldset key={title}>
-              <legend className="mb-4 text-sm font-medium text-white">{title}</legend>
+        // A required field on a hidden tab can't show its error, so jump to that tab first
+        <form onSubmit={save} className={card + ' space-y-6'}
+          onInvalidCapture={(e) => setTab(fields.findIndex(([, list]) => list.some(([k]) => k === e.target.name)))}>
+          <div className="flex border-b border-graphite" role="tablist">
+            {fields.map(([title], i) => (
+              <button key={title} type="button" role="tab" aria-selected={tab === i} onClick={() => setTab(i)}
+                className={`-mb-px flex-1 border-b-2 py-2 text-sm font-medium ${tab === i ? 'border-white text-white' : 'border-transparent text-steel hover:text-white'}`}>
+                {title}
+              </button>
+            ))}
+          </div>
+          {fields.map(([title, list], i) => (
+            <fieldset key={title} className={tab === i ? '' : 'hidden'}>
+              <legend className="sr-only">{title}</legend>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map(([k, label, extra]) => (
                   <Field key={k} className={extra?.type === 'textarea' ? 'sm:col-span-2 lg:col-span-3' : ''} label={label} name={k} value={form[k] ?? ''} onChange={set(k)} {...extra} />
@@ -138,12 +159,15 @@ export function Clients({ data, upsert, remove, me, isExec }) {
             {form.createdBy && <> · added by {nameOf(data.profiles, form.createdBy)} on {ymd(new Date(form.createdAt))}</>}
             {waLink(form.phone) && <> · <WhatsApp phone={form.phone} label="Test WhatsApp link" /></>}
           </p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
+            {tab < fields.length - 1 && <button type="button" className={btnGhost} onClick={() => setTab(tab + 1)}>Next</button>}
             <button className={btn}>Save lead</button>
             <button type="button" className={btnGhost} onClick={() => setForm(null)}>Cancel</button>
           </div>
         </form>
       )}
+
+      {logFor && <LogForm key={logFor} data={data} upsert={upsert} clientId={logFor} onDone={() => setLogFor(null)} />}
 
       <div className={card + ' overflow-x-auto'}>
         <table className={table}>
@@ -180,7 +204,8 @@ export function Clients({ data, upsert, remove, me, isExec }) {
                   <td className="whitespace-nowrap text-right text-white">{c.dealValue === '' ? '' : money(c.dealValue)}</td>
                   {isExec && <td className="whitespace-nowrap text-right">{money(t.paid)}<br /><span className="text-steel">{money(t.owing)}</span></td>}
                   <td className="whitespace-nowrap text-right">
-                    <button className={btnGhost} onClick={() => setForm({ ...blankClient(data.clients, ''), ...c })}>Edit</button>{' '}
+                    <button className={btnGhost} onClick={() => { setForm(null); setLogFor(c.id); }}>Log</button>{' '}
+                    <button className={btnGhost} onClick={() => open({ ...blankClient(data.clients, ''), ...c })}>Edit</button>{' '}
                     <button className={btnGhost} onClick={() => del(c)}>Delete</button>
                   </td>
                 </tr>
@@ -194,41 +219,68 @@ export function Clients({ data, upsert, remove, me, isExec }) {
   );
 }
 
-export function Outreach({ data, upsert, remove }) {
-  const blank = () => ({ id: newId(), logId: nextCode('OL-', data.logs, 'logId', 0), date: today(), clientId: '', channel: '', notes: '', nextFollowUp: '' });
+// "Log Outreach" from the old sheet: saves a log entry and moves the lead's channel, status and dates along
+function LogForm({ data, upsert, clientId = '', onDone }) {
+  const client = (id) => data.clients.find((c) => c.id === id) || {};
+  // Start from the lead's current channel and status, as the sheet's dialog did
+  const forLead = (id) => {
+    const c = client(id);
+    return {
+      clientId: id,
+      channel: OPT.channel.slice(1).includes(c.outreachChannel) ? c.outreachChannel : 'WhatsApp',
+      status: c.outreachStatus && c.outreachStatus !== 'To Contact' ? c.outreachStatus : 'Message Sent',
+    };
+  };
+  const blank = () => ({ id: newId(), date: today(), notes: '', nextFollowUp: '', ...forLead(clientId) });
   const [form, setForm] = useState(blank);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const client = (id) => data.clients.find((c) => c.id === id) || {};
 
   const save = async (e) => {
     e.preventDefault();
-    if (!(await upsert('logs', form))) return;
-    // Keep the lead's outreach fields in step with its latest log entry
+    const { status, ...log } = form; // status belongs to the lead, not the log row
+    if (!(await upsert('logs', { ...log, logId: nextCode('OL-', data.logs, 'logId', 0) }))) return;
     const c = client(form.clientId);
     upsert('clients', {
       ...c,
       lastContacted: !c.lastContacted || form.date > c.lastContacted ? form.date : c.lastContacted,
       outreachChannel: form.channel,
+      outreachStatus: status,
       nextFollowUp: form.nextFollowUp || c.nextFollowUp,
-      outreachStatus: !c.outreachStatus || c.outreachStatus === 'To Contact' ? 'Message Sent' : c.outreachStatus,
     });
     setForm(blank());
+    onDone?.();
   };
+
+  return (
+    <form onSubmit={save} className={card + ' grid gap-4 sm:grid-cols-2 lg:grid-cols-5'}>
+      {clientId && <h2 className="text-sm font-medium sm:col-span-2 lg:col-span-5">Log outreach: {client(clientId).company} <span className="text-steel">{client(clientId).leadId}</span></h2>}
+      <Field label="Date" type="date" required value={form.date} onChange={set('date')} />
+      {!clientId && (
+        <Field label="Lead / business" required value={form.clientId} onChange={(e) => setForm({ ...form, ...forLead(e.target.value) })}
+          options={data.clients.map((c) => [c.id, `${c.leadId} · ${c.company}`])} />
+      )}
+      <Field label="Channel used" required options={OPT.channel.slice(1)} value={form.channel} onChange={set('channel')} />
+      <Field label="Updated status" required options={OPT.status} value={form.status} onChange={set('status')} />
+      <Field label="Next follow-up" type="date" value={form.nextFollowUp} onChange={set('nextFollowUp')} />
+      <Field className="sm:col-span-2 lg:col-span-5" label="Outcome / notes" type="textarea" required value={form.notes} onChange={set('notes')}
+        placeholder="e.g. Sent Loom audit on WhatsApp; asked to follow up Thursday" />
+      <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-5">
+        <button className={btn}>Save interaction</button>
+        {onDone && <button type="button" className={btnGhost} onClick={onDone}>Cancel</button>}
+      </div>
+    </form>
+  );
+}
+
+export function Outreach({ data, upsert, remove }) {
+  const client = (id) => data.clients.find((c) => c.id === id) || {};
 
   if (!data.clients.length) return <div className={card}>Add a lead first, then you can log outreach.</div>;
 
   return (
     <>
       <PageTitle sub="Every message, call and DM, and who sent it.">Outreach</PageTitle>
-      <form onSubmit={save} className={card + ' grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4'}>
-        <Field label="Date" type="date" required value={form.date} onChange={set('date')} />
-        <Field label="Lead / business" required value={form.clientId} onChange={set('clientId')}
-          options={data.clients.map((c) => [c.id, `${c.leadId} · ${c.company}`])} />
-        <Field label="Channel" required options={OPT.channel.slice(1)} value={form.channel} onChange={set('channel')} />
-        <Field label="Next follow-up" type="date" value={form.nextFollowUp} onChange={set('nextFollowUp')} />
-        <Field className="sm:col-span-2 lg:col-span-4" label="Outcome / notes" type="textarea" required value={form.notes} onChange={set('notes')} />
-        <button className={btn + ' sm:w-fit'}>Log outreach</button>
-      </form>
+      <LogForm data={data} upsert={upsert} />
       <div className={card + ' overflow-x-auto'}>
         <table className={table}>
           <thead className={thead}>
@@ -257,6 +309,7 @@ export function Outreach({ data, upsert, remove }) {
 
 export function Enquiries({ data, upsert, me }) {
   const [view, setView] = useState('new');
+  const [reply, setReply] = useState(null); // { id, to, subject, body, sending }
   const shown = data.enquiries
     .filter((q) => view === 'all' || q.status === view)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -274,6 +327,20 @@ export function Enquiries({ data, upsert, me }) {
   };
 
   const setStatus = (q, status) => upsert('enquiries', { ...q, status, handledBy: me.id });
+
+  const send = async (e, q) => {
+    e.preventDefault();
+    setReply({ ...reply, sending: true });
+    try {
+      await sendEmail(reply);
+      setReply(null);
+      upsert('enquiries', { ...q, handledBy: me.id });
+      alert(`Reply sent to ${reply.to}`);
+    } catch (err) {
+      setReply({ ...reply, sending: false });
+      alert('Email not sent: ' + err.message);
+    }
+  };
 
   return (
     <>
@@ -305,7 +372,21 @@ export function Enquiries({ data, upsert, me }) {
               {q.phone && <span className="text-ash">{q.phone}</span>}
               <WhatsApp phone={q.phone} />
             </p>
+            {reply?.id === q.id && (
+              <form onSubmit={(e) => send(e, q)} className="space-y-3 border-t border-graphite pt-3">
+                <Field label="To" type="email" required value={reply.to} onChange={(e) => setReply({ ...reply, to: e.target.value })} />
+                <Field label="Subject" required value={reply.subject} onChange={(e) => setReply({ ...reply, subject: e.target.value })} />
+                <Field label="Message" type="textarea" rows={10} required value={reply.body} onChange={(e) => setReply({ ...reply, body: e.target.value })} />
+                <div className="flex flex-wrap gap-2">
+                  <button className={btn + ' py-1.5'} disabled={reply.sending}>{reply.sending ? 'Sending…' : 'Send via Gmail'}</button>
+                  <button type="button" className={btnGhost} onClick={() => setReply(null)}>Cancel</button>
+                </div>
+              </form>
+            )}
             <div className="flex flex-wrap items-center gap-2 border-t border-graphite pt-3">
+              {gmailReady && reply?.id !== q.id && (
+                <button className={btnGhost} onClick={() => setReply({ id: q.id, to: q.email, ...replyTemplate(q, me) })}>Reply</button>
+              )}
               {q.status === 'new' && (
                 <>
                   <button className={btn + ' py-1.5'} onClick={() => convert(q)}>Convert to lead</button>

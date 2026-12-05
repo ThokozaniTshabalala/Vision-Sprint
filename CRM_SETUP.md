@@ -54,6 +54,24 @@ CRM **Team** page under "Waiting for a role"; the CEO picks their role there.
 CRM → **Settings → Import file**: your backup or `vision-sprint-leads-import.json`.
 If you used the CRM before it went online, the same page shows **Import data saved in this browser**.
 
+## 7. Reply to enquiries from Gmail
+
+The **Reply** button on Enquiries sends from the Google account you pick in Google's popup
+(use visionsprintt@gmail.com). It only appears once a Client ID is set.
+
+1. https://console.cloud.google.com → create a project → **APIs & Services → Library** → enable **Gmail API**.
+2. **OAuth consent screen**: External, app name "Vision Sprint CRM", add scope `.../auth/gmail.send`,
+   and add every team member who will send mail under **Test users**.
+3. **Credentials → Create credentials → OAuth client ID** → Web application.
+   Authorized JavaScript origins: `https://visionsprint.co.za`, `https://www.visionsprint.co.za`, `http://localhost:5173`.
+4. Copy the Client ID into `.env.local` and Cloudflare (then redeploy):
+   ```
+   VITE_GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+   ```
+   The Client ID is public; there is no client secret to store.
+
+The reply text lives in `src/crm/replyTemplate.js`; replace it with your template.
+
 ## How invoices stay immutable
 
 - Drafts are editable. **Issue** freezes the client and business details, saves a print-only PDF

@@ -40,7 +40,12 @@ const TABS = [
 
 function Workspace({ session }) {
   const crm = useCrm();
-  const [tab, setTab] = useState('Dashboard');
+  const [tab, setTabState] = useState('Dashboard');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const setTab = (t) => {
+    setTabState(t);
+    setMenuOpen(false);
+  };
   const me = crm.data.profiles.find((p) => p.id === session.user.id);
 
   if (crm.loading) return <Loading />;
@@ -49,34 +54,58 @@ function Workspace({ session }) {
   const isExec = EXEC_ROLES.includes(me.role);
   const props = { ...crm, me, isExec, setTab };
   const newEnquiries = crm.data.enquiries.filter((q) => q.status === 'new').length;
+  const tabs = TABS.filter(([, finance]) => isExec || !finance).map(([t]) => t);
+  const badge = (t) => t === 'Enquiries' && newEnquiries > 0 && <span className="ml-1.5 rounded-full bg-lavender/25 px-1.5 text-xs text-white">{newEnquiries}</span>;
 
   return (
     <div className="crm">
       <header className="border-b border-graphite">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-          <div className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-6 px-4 py-3 sm:px-6">
+          <div className="mr-auto flex shrink-0 items-center gap-2.5 xl:mr-0">
             <img src="/vision_sprint_logo123.png" alt="" className="h-6 w-6" />
             <span className="font-medium">Vision Sprint</span>
             <span className="hidden text-sm text-steel sm:inline">CRM</span>
           </div>
-          <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto lg:flex-1" aria-label="CRM sections">
-            {TABS.filter(([, finance]) => isExec || !finance).map(([t]) => (
+          {/* Wide screens: every tab fits in one row */}
+          <nav className="hidden flex-1 gap-1 xl:flex" aria-label="CRM sections">
+            {tabs.map((t) => (
               <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined}
                 className={`relative whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors ${tab === t ? 'text-white' : 'text-ash hover:text-white'}`}>
-                {t}
-                {t === 'Enquiries' && newEnquiries > 0 && <span className="ml-1.5 rounded-full bg-lavender/25 px-1.5 text-xs text-white">{newEnquiries}</span>}
+                {t}{badge(t)}
                 {tab === t && <span className="absolute inset-x-2.5 -bottom-[13px] h-px bg-white" />}
               </button>
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-3">
-            <button onClick={() => setTab('Team')} className="flex items-center gap-2" title="Your profile">
+            <button onClick={() => setTab('Team')} className="flex items-center gap-2" title={`Your profile (${me.fullName || me.email})`}>
               <Avatar person={me} size="h-7 w-7" />
-              <span className="hidden text-sm lg:inline">{me.fullName || me.email}</span>
             </button>
-            <button className={btnText} onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button className={btnText + ' hidden sm:inline'} onClick={() => supabase.auth.signOut()}>Sign out</button>
+            {/* Phones and tablets: one button opens the full list */}
+            <button className="flex items-center gap-2 rounded-md border border-graphite px-3 py-1.5 text-sm xl:hidden"
+              onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="crm-menu">
+              <span aria-hidden="true" className="text-base leading-none">{menuOpen ? '✕' : '☰'}</span>
+              {tab}{newEnquiries > 0 && tab !== 'Enquiries' && <span className="h-1.5 w-1.5 rounded-full bg-lavender" />}
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav id="crm-menu" className="border-t border-graphite px-4 py-2 sm:px-6 xl:hidden" aria-label="CRM sections">
+            <ul className="mx-auto grid max-w-[1200px] gap-1 sm:grid-cols-3">
+              {tabs.map((t) => (
+                <li key={t}>
+                  <button onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined}
+                    className={`flex w-full items-center rounded-md px-3 py-2.5 text-left text-sm ${tab === t ? 'bg-carbon text-white' : 'text-ash hover:bg-carbon hover:text-white'}`}>
+                    {t}{badge(t)}
+                  </button>
+                </li>
+              ))}
+              <li className="sm:hidden">
+                <button className="w-full rounded-md px-3 py-2.5 text-left text-sm text-ash hover:bg-carbon hover:text-white" onClick={() => supabase.auth.signOut()}>Sign out</button>
+              </li>
+            </ul>
+          </nav>
+        )}
       </header>
       <main className="mx-auto max-w-[1200px] space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         {tab === 'Dashboard' && <Dashboard {...props} />}
